@@ -60,6 +60,9 @@
   .laser { position: absolute; left: 6%; right: 6%; top: 0; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, #4285f4, #ea4335, #fbbc04, #34a853, transparent); box-shadow: 0 0 14px 3px rgba(66,133,244,.7); animation: scan 2.2s ease-in-out infinite; }
   @keyframes scan { 0%, 100% { top: 6px; } 50% { top: calc(100% - 9px); } }
   .round { position: absolute; left: 16px; top: 16px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.22); color: #fff; font-size: 20px; cursor: pointer; }
+  .torch { left: auto; right: 16px; }
+  .torch svg { width: 22px; height: 22px; }
+  .torch.on { background: #fbbc04; color: #202124; }
   .hint { position: absolute; left: 0; right: 0; bottom: 14%; margin: 0; text-align: center; color: #fff; font-size: 16px; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
 </style>
 </head>
@@ -106,6 +109,7 @@
 <dialog id="scanDlg" class="scan">
   <video id="video" playsinline muted></video>
   <button class="round" id="scanClose" aria-label="Chiudi">✕</button>
+  <button class="round torch" id="torch" aria-label="Luce" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12v3l-3 4v11l-3 2-3-2V9L6 5z"/></svg></button>
   <div class="win"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><i class="laser"></i></div>
   <p class="hint">Inquadra il codice a barre o il QR code</p>
 </dialog>
@@ -205,14 +209,16 @@
   $('scanBtn').onclick = async () => {
     $('scanDlg').showModal();
     try {
-      scanCtl = await new ZXing.BrowserMultiFormatReader(hints).decodeFromConstraints(
-        { video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } }, video,
+      scanCtl = await new ZXing.BrowserMultiFormatReader(hints, 150).decodeFromConstraints(
+        { video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } }, video,
         result => {
           if (!result || !$('scanDlg').open) return;
           navigator.vibrate?.(120);
           $('scanDlg').close();
           openAdd(result.getText());
         });
+      // Il tasto luce compare solo se il telefono ha la torcia.
+      $('torch').hidden = !video.srcObject?.getVideoTracks()[0]?.getCapabilities?.().torch;
     } catch (err) {
       $('scanDlg').close();
       alert('Fotocamera non disponibile: ' + err.message);
@@ -224,7 +230,15 @@
     if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
     video.srcObject = null;
   }
-  $('scanDlg').addEventListener('close', stopScan);
+  let torchOn = false;
+  $('torch').onclick = async () => {
+    const track = video.srcObject?.getVideoTracks()[0];
+    if (!track) return;
+    torchOn = !torchOn;
+    await track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(() => { torchOn = false; });
+    $('torch').classList.toggle('on', torchOn);
+  };
+  $('scanDlg').addEventListener('close', () => { stopScan(); torchOn = false; $('torch').classList.remove('on'); });
   $('scanClose').onclick = () => $('scanDlg').close();
 
   render();

@@ -14,10 +14,11 @@
   .card span { flex: 1; cursor: pointer; }
   .card small { color: #666; }
   .del { background: #e5e7eb; color: #333; padding: 6px 10px; }
-  #overlay { position: fixed; inset: 0; background: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px; }
-  #overlay.open { display: flex; }
+  #overlay, #scanner { position: fixed; inset: 0; background: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px; }
+  #overlay.open, #scanner.open { display: flex; }
   #overlay svg { max-width: 100%; height: auto; }
   #overlay p { font-size: 18px; font-weight: 600; }
+  #video { width: 100%; max-width: 480px; border-radius: 12px; background: #000; }
 </style>
 </head>
 <body>
@@ -26,6 +27,7 @@
 <form id="form">
   <input id="name" placeholder="Nome negozio" required>
   <input id="code" placeholder="Numero / codice a barre" required>
+  <button type="button" id="scan">Scansiona con la fotocamera</button>
   <button>Aggiungi carta</button>
 </form>
 
@@ -35,6 +37,12 @@
   <p id="oname"></p>
   <svg id="bc"></svg>
   <button id="close">Chiudi</button>
+</div>
+
+<div id="scanner">
+  <video id="video" playsinline muted></video>
+  <p>Inquadra il codice a barre</p>
+  <button type="button" id="scanclose">Annulla</button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
@@ -57,14 +65,45 @@
 
   function openCard(c) {
     document.getElementById('oname').textContent = c.name;
-    try {
-      JsBarcode(document.getElementById('bc'), c.code, { format: 'CODE128', width: 2, height: 120, displayValue: true });
-    } catch (err) {
-      alert('Questo codice non può essere mostrato come codice a barre: ' + err.message);
-      return;
-    }
+    const opts = { width: 2, height: 120, displayValue: true };
+    // 13 cifre: prova EAN-13 (supermercati), altrimenti CODE128.
+    const formats = /^\d{13}$/.test(c.code) ? ['EAN13', 'CODE128'] : ['CODE128'];
+    const svg = document.getElementById('bc');
+    const ok = formats.some(format => { try { JsBarcode(svg, c.code, { ...opts, format }); return true; } catch { return false; } });
+    if (!ok) { alert('Questo codice non può essere mostrato come codice a barre.'); return; }
     overlay.classList.add('open');
   }
+
+  // Scansione con la fotocamera: solo se il browser supporta BarcodeDetector (es. Chrome su Android).
+  const scanBtn = document.getElementById('scan');
+  const video = document.getElementById('video');
+  let stream = null, timer = null;
+  if (!('BarcodeDetector' in window)) scanBtn.hidden = true;
+
+  scanBtn.onclick = async () => {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    } catch (err) {
+      alert('Fotocamera non disponibile: ' + err.message);
+      return;
+    }
+    video.srcObject = stream;
+    await video.play();
+    document.getElementById('scanner').classList.add('open');
+    const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'code_128'] });
+    timer = setInterval(async () => {
+      const found = await detector.detect(video).catch(() => []);
+      if (found.length) { document.getElementById('code').value = found[0].rawValue; stopScan(); }
+    }, 300);
+  };
+
+  function stopScan() {
+    clearInterval(timer);
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+    document.getElementById('scanner').classList.remove('open');
+  }
+  document.getElementById('scanclose').onclick = stopScan;
 
   document.getElementById('form').onsubmit = e => {
     e.preventDefault();

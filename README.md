@@ -12,6 +12,7 @@ Non contiene codice, dati o loghi di altre app. È un file HTML singolo.
 
 ## Limiti noti
 
-- Codice a barre in formato CODE128. Alcuni codici (es. EAN-13 dei supermercati) richiedono un formato diverso: da aggiungere se serve.
+- Codici a barre: EAN-13 se il numero ha 13 cifre con checksum valido, altrimenti CODE128.
+- Scansione con la fotocamera solo nei browser che supportano BarcodeDetector (Chrome su Android). Altrimenti inserisci il numero a mano.
 - Nessun backup né sincronizzazione tra dispositivi.
 - Il codice a barre usa la libreria JsBarcode da CDN: serve connessione alla prima apertura.

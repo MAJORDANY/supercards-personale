@@ -84,9 +84,8 @@
   const scanBtn = document.getElementById('scan');
   const video = document.getElementById('video');
   let stream = null, timer = null;
-  if (!('BarcodeDetector' in window)) scanBtn.hidden = true;
-
   scanBtn.onclick = async () => {
+    if (!('BarcodeDetector' in window)) { alert('Scansione non supportata da questo browser: inserisci il numero a mano.'); return; }
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
     } catch (err) {

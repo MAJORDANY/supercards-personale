@@ -117,7 +117,10 @@
   const KEY = 'carte-fedelta';
   const $ = id => document.getElementById(id);
   let cards = JSON.parse(localStorage.getItem(KEY) || '[]');
-  let viewIdx = -1, editIdx = -1;
+  let viewIdx = -1, editIdx = -1, prefLogo = '';
+  // Negozi riconosciuti: chiave = prime 4 cifre del codice, valore = nome e logo.
+  let prefixes = JSON.parse(localStorage.getItem('carte-prefissi') || '{}');
+  const prefixOf = code => code.slice(0, 4);
   const palette = ['#1a73e8', '#ea4335', '#34a853', '#f9ab00', '#9334e6', '#12b5cb'];
 
   const save = () => localStorage.setItem(KEY, JSON.stringify(cards));
@@ -149,8 +152,10 @@
   // Senza indice apre una carta nuova; con indice apre la modifica di quella carta.
   function openAdd(code = '', idx = -1) {
     editIdx = idx;
+    const known = idx < 0 ? prefixes[prefixOf(code)] : undefined;
+    prefLogo = known ? known.logo : '';
     $('addTitle').textContent = idx >= 0 ? 'Modifica carta' : 'Nuova carta';
-    $('f-name').value = idx >= 0 ? cards[idx].name : '';
+    $('f-name').value = idx >= 0 ? cards[idx].name : known ? known.name : '';
     $('f-code').value = idx >= 0 ? cards[idx].code : code;
     $('f-logo').value = '';
     $('addDlg').showModal();
@@ -164,10 +169,11 @@
     if (!name || !code) return;
     const file = $('f-logo').files[0];
     // In modifica, senza nuovo file il logo resta quello attuale.
-    const logo = file ? await toLogo(file) : (editIdx >= 0 ? cards[editIdx].logo : '');
+    const logo = file ? await toLogo(file) : (editIdx >= 0 ? cards[editIdx].logo : prefLogo);
     const card = { name, code, logo };
     if (editIdx >= 0) cards[editIdx] = card; else cards.push(card);
-    try { save(); } catch { alert('Memoria del browser piena: elimina qualche carta o usa un logo più piccolo.'); return; }
+    prefixes[prefixOf(code)] = { name, logo };
+    try { save(); localStorage.setItem('carte-prefissi', JSON.stringify(prefixes)); } catch { alert('Memoria del browser piena: elimina qualche carta o usa un logo più piccolo.'); return; }
     render();
     $('addDlg').close();
   };

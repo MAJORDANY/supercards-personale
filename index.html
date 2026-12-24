@@ -52,6 +52,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
   // Le carte restano solo in questo browser (localStorage), non vengono inviate a nessuno.
   const KEY = 'carte-fedelta';
@@ -80,32 +82,33 @@
     overlay.classList.add('open');
   }
 
-  // Scansione con la fotocamera: solo se il browser supporta BarcodeDetector (es. Chrome su Android).
+  // Scansione con la fotocamera: libreria ZXing, funziona anche dove BarcodeDetector non c'è.
   const scanBtn = document.getElementById('scan');
   const video = document.getElementById('video');
-  let stream = null, timer = null;
+  let scanCtl = null;
+
   scanBtn.onclick = async () => {
-    if (!('BarcodeDetector' in window)) { alert('Scansione non supportata da questo browser: inserisci il numero a mano.'); return; }
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    } catch (err) {
-      alert('Fotocamera non disponibile: ' + err.message);
-      return;
-    }
-    video.srcObject = stream;
-    await video.play();
     document.getElementById('scanner').classList.add('open');
-    const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'code_128'] });
-    timer = setInterval(async () => {
-      const found = await detector.detect(video).catch(() => []);
-      if (found.length) { document.getElementById('code').value = found[0].rawValue; stopScan(); }
-    }, 300);
+    try {
+      scanCtl = await new ZXing.BrowserMultiFormatReader().decodeFromConstraints(
+        { video: { facingMode: 'environment' } }, video,
+        (result) => {
+          if (result && document.getElementById('scanner').classList.contains('open')) {
+            document.getElementById('code').value = result.getText();
+            stopScan();
+          }
+        });
+    } catch (err) {
+      stopScan();
+      alert('Fotocamera non disponibile: ' + err.message);
+    }
   };
 
   function stopScan() {
-    clearInterval(timer);
-    if (stream) stream.getTracks().forEach(t => t.stop());
-    stream = null;
+    if (scanCtl) scanCtl.stop();
+    scanCtl = null;
+    if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
+    video.srcObject = null;
     document.getElementById('scanner').classList.remove('open');
   }
   document.getElementById('scanclose').onclick = stopScan;

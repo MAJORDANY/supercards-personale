@@ -206,7 +206,7 @@
     $('scanDlg').showModal();
     try {
       scanCtl = await new ZXing.BrowserMultiFormatReader(hints).decodeFromConstraints(
-        { video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] } }, video,
+        { video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } }, video,
         result => {
           if (!result || !$('scanDlg').open) return;
           navigator.vibrate?.(120);

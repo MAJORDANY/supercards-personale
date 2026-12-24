@@ -18,7 +18,11 @@
   #overlay.open, #scanner.open { display: flex; }
   #overlay svg { max-width: 100%; height: auto; }
   #overlay p { font-size: 18px; font-weight: 600; }
-  #video { width: 100%; max-width: 480px; border-radius: 12px; background: #000; }
+  .viewport { position: relative; width: 100%; max-width: 480px; }
+  #video { width: 100%; display: block; border-radius: 12px; background: #000; }
+  .frame { position: absolute; inset: 18% 10%; border: 2px solid rgba(255,255,255,0.8); border-radius: 12px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.35); overflow: hidden; }
+  .frame .line { position: absolute; left: 0; right: 0; height: 3px; background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: scan 2s ease-in-out infinite; }
+  @keyframes scan { 0% { top: 0; } 50% { top: calc(100% - 3px); } 100% { top: 0; } }
   body { padding-bottom: 96px; }
   .fab { position: fixed; right: 20px; bottom: 20px; width: 64px; height: 64px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
   .fab[hidden] { display: none; }
@@ -46,8 +50,11 @@
 </div>
 
 <div id="scanner">
-  <video id="video" playsinline muted></video>
-  <p>Inquadra il codice a barre</p>
+  <div class="viewport">
+    <video id="video" playsinline muted></video>
+    <div class="frame"><div class="line"></div></div>
+  </div>
+  <p>Inquadra il codice a barre o il QR code</p>
   <button type="button" id="scanclose">Annulla</button>
 </div>
 
@@ -86,14 +93,19 @@
   const scanBtn = document.getElementById('scan');
   const video = document.getElementById('video');
   let scanCtl = null;
+  // Formati più comuni (codici a barre dei negozi e QR code); TRY_HARDER migliora la lettura.
+  const hints = new Map();
+  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.CODE_128, ZXing.BarcodeFormat.QR_CODE]);
+  hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
 
   scanBtn.onclick = async () => {
     document.getElementById('scanner').classList.add('open');
     try {
-      scanCtl = await new ZXing.BrowserMultiFormatReader().decodeFromConstraints(
-        { video: { facingMode: 'environment' } }, video,
+      scanCtl = await new ZXing.BrowserMultiFormatReader(hints).decodeFromConstraints(
+        { video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } }, video,
         (result) => {
           if (result && document.getElementById('scanner').classList.contains('open')) {
+            navigator.vibrate?.(120);
             document.getElementById('code').value = result.getText();
             stopScan();
           }

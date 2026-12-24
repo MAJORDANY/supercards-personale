@@ -19,6 +19,9 @@
   #overlay svg { max-width: 100%; height: auto; }
   #overlay p { font-size: 18px; font-weight: 600; }
   #video { width: 100%; max-width: 480px; border-radius: 12px; background: #000; }
+  body { padding-bottom: 96px; }
+  .fab { position: fixed; right: 20px; bottom: 20px; width: 64px; height: 64px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+  .fab[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -27,9 +30,12 @@
 <form id="form">
   <input id="name" placeholder="Nome negozio" required>
   <input id="code" placeholder="Numero / codice a barre" required>
-  <button type="button" id="scan">Scansiona con la fotocamera</button>
   <button>Aggiungi carta</button>
 </form>
+
+<button type="button" id="scan" class="fab" aria-label="Scansiona con la fotocamera">
+  <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+</button>
 
 <div id="list"></div>
 

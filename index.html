@@ -221,6 +221,9 @@
         });
       // Il tasto luce compare solo se il telefono ha la torcia.
       $('torch').hidden = !video.srcObject?.getVideoTracks()[0]?.getCapabilities?.().torch;
+      // Zoom 2x (se il telefono lo supporta): codice più grande nel frame, lettura più facile.
+      const zoom = video.srcObject?.getVideoTracks()[0]?.getCapabilities?.().zoom;
+      if (zoom) video.srcObject.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: Math.min(2, zoom.max) }] }).catch(() => {});
     } catch (err) {
       $('scanDlg').close();
       alert('Fotocamera non disponibile: ' + err.message);
@@ -232,6 +235,8 @@
     if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
     video.srcObject = null;
   }
+  // Tocco sul video: rimette a fuoco il punto (utile se il codice è sfocato).
+  video.onclick = () => video.srcObject?.getVideoTracks()[0]?.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] }).catch(() => {});
   let torchOn = false;
   $('torch').onclick = async () => {
     const track = video.srcObject?.getVideoTracks()[0];

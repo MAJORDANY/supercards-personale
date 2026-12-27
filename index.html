@@ -19,13 +19,19 @@
   header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
   main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 8px 12px; max-width: 560px; margin: 0 auto; }
 
-  .card { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; padding: 18px 12px 16px; border: 0; border-radius: 20px; background: var(--surface); color: inherit; font: inherit; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08); }
-  .card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.18); }
-  .logo { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; color: #fff; font-size: 28px; font-weight: 500; }
-  .logo.img { background: #fff; }
-  .logo img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
-  .card b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; font-size: 15px; }
-  .card small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; }
+  .card { position: relative; display: block; width: 100%; min-width: 0; aspect-ratio: 1.586; padding: 0; border: 0; border-radius: 16px; overflow: hidden; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+  .flogo { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 78%; height: 64%; object-fit: contain; }
+  .letter { position: absolute; inset: 0; display: grid; place-items: center; font-size: 56px; font-weight: 500; }
+  /* Piastrella di marca: colore pieno, logo grande al centro, nome piccolo in basso (come nelle app di carte fedeltà). */
+  .tile .flogo { width: 72%; height: 58%; top: 46%; object-fit: contain; }
+  .tile.mono .flogo { filter: brightness(0) invert(1); }
+  .tile .cap { display: none; }
+  .searchwrap { max-width: 560px; margin: 0 auto; padding: 4px 12px 12px; }
+  .search { display: block; width: 100%; padding: 14px 20px; border: 0; border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  .cap { position: absolute; left: 0; right: 0; bottom: 0; display: grid; padding: 22px 12px 10px; background: linear-gradient(transparent, rgba(0,0,0,.3)); }
+  .cap b { font-weight: 500; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cap small { font-size: 12px; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 48px 16px; }
 
   .bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 24px; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); background: var(--bg); }
@@ -43,9 +49,18 @@
   .field { display: block; width: 100%; margin-top: 12px; padding: 14px 16px; border: 1px solid var(--outline); border-radius: 12px; background: transparent; color: var(--text); font: inherit; font-size: 16px; }
   .field:focus { outline: 2px solid var(--primary); border-color: transparent; }
   .hint-small { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+  .prev { display: block; width: 100%; height: 90px; margin-top: 12px; object-fit: contain; border-radius: 12px; background: #fff; }
+  .prev[hidden], .backimg[hidden] { display: none; }
+  .cams { display: flex; justify-content: space-around; margin-top: 16px; }
+  .cam { display: grid; justify-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  .camBtn { width: 76px; height: 76px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: color-mix(in srgb, var(--primary) 16%, var(--surface)); color: var(--primary); background-size: cover; background-position: center; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .camBtn svg { width: 30px; height: 30px; }
+  .camBtn.has svg { display: none; }
+  .backimg { display: block; width: 100%; margin-top: 12px; border-radius: 16px; }
   .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
   .codebox { display: grid; place-items: center; margin-top: 16px; padding: 16px; border-radius: 16px; background: #fff; }
   .codebox svg { max-width: 100%; height: auto; }
+  svg[hidden], .codebox[hidden] { display: none; }
 
   /* Scanner a schermo intero */
   dialog.scan { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border-radius: 0; background: #000; }
@@ -63,7 +78,51 @@
   .torch { left: auto; right: 16px; }
   .torch svg { width: 22px; height: 22px; }
   .torch.on { background: #fbbc04; color: #202124; }
-  .hint { position: absolute; left: 0; right: 0; bottom: 14%; margin: 0; text-align: center; color: #fff; font-size: 16px; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+  .round.expo { left: auto; right: 16px; top: 72px; font-size: 16px; font-weight: 500; }
+  .hint { position: absolute; left: 0; right: 0; bottom: 24%; margin: 0; text-align: center; color: #fff; font-size: 16px; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+  .round.manual { left: 50%; top: auto; bottom: 48px; width: 64px; height: 64px; transform: translateX(-50%); background: rgba(255,255,255,.22); }
+  .round.manual svg { width: 26px; height: 26px; display: block; margin: auto; }
+
+  /* Home: ultime carte usate, piccole, sotto la ricerca. */
+  .recent { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 560px; margin: 0 auto; padding: 0 12px 12px; }
+  .recent h3 { grid-column: 1 / -1; margin: 0 0 2px; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .mini { min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: center; cursor: pointer; }
+  .mini .m { position: relative; aspect-ratio: 1.586; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .mini .m img { position: absolute; left: 14%; top: 22%; width: 72%; height: 56%; object-fit: contain; }
+  .mini.mono .m img { filter: brightness(0) invert(1); }
+  .mini .m .letter { font-size: 22px; }
+  .mini span { display: block; margin-top: 4px; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Dialog di conferma, stile Material. */
+  dialog.confirm { width: min(88vw, 340px); }
+  dialog.confirm h2 { font-size: 20px; line-height: 1.3; }
+  dialog.confirm .hint-small { margin-top: 8px; }
+
+  /* Vista carta: azioni, nota, foto, buoni sconto. */
+  #viewDlg { max-height: 88vh; overflow-y: auto; }
+  .qact { display: flex; justify-content: space-around; margin-top: 16px; }
+  .qa { border: 0; background: none; color: var(--text); font: inherit; font-size: 12px; display: grid; justify-items: center; gap: 6px; cursor: pointer; }
+  .qc { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--primary) 16%, var(--surface)); color: var(--primary); }
+  .qc svg { width: 24px; height: 24px; }
+  .note { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--bg); font-size: 14px; white-space: pre-wrap; }
+  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sides img { display: block; width: 100%; margin-top: 12px; border-radius: 12px; }
+  .sides img[hidden] { display: none; }
+  .cpsec { margin-top: 20px; }
+  .cphead { display: flex; align-items: center; justify-content: space-between; }
+  .cphead h3 { margin: 0; font-size: 16px; font-weight: 500; }
+  .camBtn.small { width: 44px; height: 44px; }
+  .camBtn.small svg { width: 20px; height: 20px; }
+  .cprow { display: block; width: 100%; margin-top: 8px; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--bg); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+  .cprow b { display: block; font-size: 18px; font-weight: 500; }
+  .cprow small { color: var(--muted); font-size: 13px; }
+  .cprow.exp b { color: var(--danger); }
+  .codebox img { max-width: 100%; border-radius: 8px; }
+  .srcopts { display: grid; gap: 8px; margin-top: 16px; }
+  .btn.wide { justify-content: center; width: 100%; padding: 14px; background: color-mix(in srgb, var(--primary) 12%, var(--surface)); }
+  .row { display: flex; gap: 8px; }
+  .row .field { flex: 1; min-width: 0; }
+  .row select.field { flex: 0 0 42%; }
 </style>
 </head>
 <body>
@@ -71,12 +130,11 @@
   <h1>Le mie carte</h1>
   <p id="count"></p>
 </header>
+<div class="searchwrap"><input id="search" class="search" type="search" placeholder="Cerca la tua carta"></div>
+<section id="recent" class="recent" aria-label="Usate di recente" hidden></section>
 <main id="list"></main>
 
 <div class="bar">
-  <button class="fab tonal" id="openAdd" aria-label="Inserisci a mano">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
-  </button>
   <button class="fab primary" id="scanBtn" aria-label="Scansiona con la fotocamera">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
   </button>
@@ -87,8 +145,16 @@
     <h2 id="addTitle">Nuova carta</h2>
     <input class="field" id="f-name" placeholder="Nome negozio" required>
     <input class="field" id="f-code" placeholder="Numero o codice" required>
+    <input class="field" id="f-site" placeholder="Sito del negozio, es. conad.it">
+    <p class="hint-small">Il logo viene preso dal sito del negozio. Senza sito, o per un logo tuo, scegli un file qui sotto.</p>
     <input class="field" id="f-logo" type="file" accept="image/*">
-    <p class="hint-small">Logo facoltativo: se non lo aggiungi, compare la lettera del negozio.</p>
+    <img id="prev" class="prev" alt="" hidden>
+    <p class="hint-small">Foto della carta: fronte e retro. Se il logo non si trova, il fronte diventa lo sfondo della carta.</p>
+    <div class="cams">
+      <div class="cam"><button type="button" class="camBtn" id="btnFront" aria-label="Fotografa il fronte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><span>Fronte</span></div>
+      <div class="cam"><button type="button" class="camBtn" id="btnBack" aria-label="Fotografa il retro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><span>Retro</span></div>
+    </div>
+    <input id="f-color" type="color" value="#1a73e8" hidden>
     <div class="actions">
       <button type="button" class="btn" id="cancelAdd">Annulla</button>
       <button class="btn" type="submit">Salva</button>
@@ -98,7 +164,21 @@
 
 <dialog id="viewDlg">
   <h2 id="vName"></h2>
-  <div class="codebox"><svg id="bc"></svg></div>
+  <div class="codebox"><svg id="bc"></svg><img id="qrImg" alt="QR code" hidden></div>
+  <div class="qact">
+    <button class="qa" id="qNote" type="button"><span class="qc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v11l-5 5H4z"/><path d="M15 20v-5h5"/></svg></span>Nota</button>
+    <button class="qa" id="qFoto" type="button"><span class="qc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>Foto</button>
+    <button class="qa" id="qShare" type="button"><span class="qc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span>Condividi</button>
+  </div>
+  <p class="note" id="vNote" hidden></p>
+  <div class="sides"><img id="vFront" alt="Fronte della carta" hidden><img id="vBack" alt="Retro della carta" hidden></div>
+  <section class="cpsec">
+    <div class="cphead">
+      <h3>Buoni e sconti</h3>
+      <button class="camBtn small" id="cpScan" type="button" aria-label="Scansiona un buono sconto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    </div>
+    <div id="vCoupons"></div>
+  </section>
   <div class="actions">
     <button class="btn" id="edit">Modifica</button>
     <button class="btn danger" id="del">Elimina</button>
@@ -106,22 +186,87 @@
   </div>
 </dialog>
 
+<dialog id="delDlg" class="confirm">
+  <h2>Sei sicuro di volerla eliminare?</h2>
+  <p class="hint-small" id="delHint">La carta verrà rimossa da questo dispositivo.</p>
+  <div class="actions">
+    <button class="btn" id="delNo">Annulla</button>
+    <button class="btn danger" id="delYes">Elimina</button>
+  </div>
+</dialog>
+
+<dialog id="cpFormDlg">
+  <form id="cpForm">
+    <h2>Nuovo buono sconto</h2>
+    <input class="field" id="cp-code" placeholder="Codice del buono" required>
+    <div class="row">
+      <select class="field" id="cp-type" aria-label="Tipo di sconto"><option value="pct">Sconto %</option><option value="eur">Sconto €</option></select>
+      <input class="field" id="cp-val" type="number" step="0.01" min="0" placeholder="Valore" required>
+    </div>
+    <input class="field" id="cp-exp" type="date" aria-label="Data di scadenza">
+    <input class="field" id="cp-dept" placeholder="Reparto, es. Ortofrutta (facoltativo)">
+    <div class="actions">
+      <button type="button" class="btn" id="cpCancel">Annulla</button>
+      <button class="btn" type="submit">Salva</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="cpViewDlg">
+  <h2 id="cpTitle"></h2>
+  <p class="hint-small" id="cpMeta"></p>
+  <div class="codebox" id="cpBox"><svg id="cpBc"></svg><img id="cpImg" alt="Buono sconto" hidden></div>
+  <p class="hint-small" id="cpCode"></p>
+  <div class="actions">
+    <button class="btn danger" id="cpDel">Elimina</button>
+    <button class="btn" id="cpClose">Chiudi</button>
+  </div>
+</dialog>
+
+<dialog id="noteDlg">
+  <form id="noteForm">
+    <h2>Nota</h2>
+    <textarea class="field" id="note-text" rows="5" placeholder="Scrivi un appunto per questa carta"></textarea>
+    <div class="actions">
+      <button type="button" class="btn" id="noteCancel">Annulla</button>
+      <button class="btn" type="submit">Salva</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="srcDlg" class="confirm">
+  <h2>Aggiungi foto</h2>
+  <div class="srcopts">
+    <button class="btn wide" id="srcCam" type="button">Scatta foto</button>
+    <button class="btn wide" id="srcGal" type="button">Scegli dalla galleria</button>
+  </div>
+  <div class="actions"><button class="btn" id="srcNo" type="button">Annulla</button></div>
+</dialog>
+<input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+<input type="file" id="galIn" accept="image/*" hidden>
+
 <dialog id="scanDlg" class="scan">
   <video id="video" playsinline muted></video>
   <button class="round" id="scanClose" aria-label="Chiudi">✕</button>
   <button class="round torch" id="torch" aria-label="Luce" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12v3l-3 4v11l-3 2-3-2V9L6 5z"/></svg></button>
+  <button class="round expo" id="expo" aria-label="Riduci la luce" hidden></button>
   <div class="win"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><i class="laser"></i></div>
   <p class="hint" id="hint">Inquadra il codice a barre o il QR code</p>
+  <button class="round manual" id="manualBtn" aria-label="Inserisci a mano">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+  </button>
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
   // Le carte restano solo in questo browser (localStorage), non vengono inviate a nessuno.
   const KEY = 'carte-fedelta';
   const $ = id => document.getElementById(id);
   let cards = JSON.parse(localStorage.getItem(KEY) || '[]');
-  let viewIdx = -1, editIdx = -1, prefLogo = '';
+  let viewIdx = -1, editIdx = -1, prefLogo = '', prefColor = '', prefPhoto = '', prefPhotoBack = '', prefMono = false;
+  let shotFront = null, shotBack = null, pickCb = null, scanMode = 'card', cpPending = null, cpIdx = -1, pendingDel = 'card', codeQr = false;
   // Negozi riconosciuti: chiave = prime 4 cifre del codice, valore = nome e logo.
   let prefixes = JSON.parse(localStorage.getItem('carte-prefissi') || '{}');
   const prefixOf = code => code.slice(0, 4);
@@ -130,53 +275,248 @@
   const save = () => localStorage.setItem(KEY, JSON.stringify(cards));
   const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const colorOf = name => palette[[...name].reduce((h, c) => h + c.charCodeAt(0), 0) % palette.length];
+  const rgbOf = s => s.startsWith('#') ? [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)) : s.match(/\d+/g).map(Number);
+  const darkText = s => { const [r, g, b] = rgbOf(s); return 0.299 * r + 0.587 * g + 0.114 * b > 160; };
 
   function render() {
     $('count').textContent = cards.length ? `${cards.length} ${cards.length === 1 ? 'carta' : 'carte'}` : 'Nessuna carta';
-    $('list').innerHTML = cards.map((c, i) => `
-      <button class="card" data-i="${i}">
-        <span class="logo ${c.logo ? 'img' : ''}" style="${c.logo ? '' : `background:${colorOf(c.name)}`}">${c.logo ? `<img src="${c.logo}" alt="">` : esc(c.name[0].toUpperCase())}</span>
-        <b>${esc(c.name)}</b>
-        <small>${esc(c.code)}</small>
-      </button>`).join('') || '<p class="empty">Premi la fotocamera per aggiungere la prima carta.</p>';
+    const q = $('search').value.trim().toLowerCase();
+    const shown = cards.map((c, i) => ({ c, i })).filter(({ c }) => c.name.toLowerCase().includes(q));
+    $('list').innerHTML = shown.map(({ c, i }) => {
+      const bg = c.color || colorOf(c.name);
+      // Con la foto della carta fisica, la foto è lo sfondo; altrimenti colore e logo del negozio.
+      // Logo trovato: piastrella di marca. Niente logo ma con foto: il fronte fa da sfondo. Altrimenti colore e lettera.
+      const usePhoto = c.photo && !c.logo;
+      const style = usePhoto ? `background-image:url(${c.photo});background-size:cover;background-position:center;color:#fff` : `background:${bg};color:${darkText(bg) ? '#202124' : '#fff'}`;
+      return `
+      <button class="card${c.logo ? ' tile' : ''}${c.mono ? ' mono' : ''}" data-i="${i}" aria-label="${esc(c.name)}" style="${style}">
+        ${c.logo ? `<img class="flogo" src="${c.logo}" alt="">` : usePhoto ? '' : `<span class="letter">${esc(c.name[0].toUpperCase())}</span>`}
+        <span class="cap"><b>${esc(c.name)}</b><small>${esc(c.code)}</small></span>
+      </button>`;
+    }).join('') || `<p class="empty">${q ? 'Nessuna carta trovata.' : 'Premi la fotocamera per aggiungere la prima carta.'}</p>`;
+    renderRecent();
   }
 
-  // Logo ridimensionato a 128 px, per non riempire la memoria del browser.
+  // Ultime 4 carte aperte (codici in ordine di uso, più recente per prima).
+  const RECENT_KEY = 'carte-recenti';
+  let recentCodes = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+  function markRecent(code) {
+    recentCodes = [code, ...recentCodes.filter(x => x !== code)].slice(0, 4);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(recentCodes));
+  }
+  function renderRecent() {
+    const idx = recentCodes.map(code => cards.findIndex(c => c.code === code)).filter(i => i >= 0);
+    $('recent').hidden = !idx.length;
+    $('recent').innerHTML = idx.length ? '<h3>Usate di recente</h3>' + idx.map(i => {
+      const c = cards[i];
+      const bg = c.color || colorOf(c.name);
+      const usePhoto = c.photo && !c.logo;
+      const style = usePhoto ? `background-image:url(${c.photo});background-size:cover;background-position:center;color:#fff` : `background:${bg};color:${darkText(bg) ? '#202124' : '#fff'}`;
+      return `<button class="mini${c.mono ? ' mono' : ''}" data-i="${i}" aria-label="${esc(c.name)}">
+        <div class="m" style="${style}">${c.logo ? `<img src="${c.logo}" alt="">` : usePhoto ? '' : `<span class="letter" style="display:grid;place-items:center;position:absolute;inset:0">${esc(c.name[0].toUpperCase())}</span>`}</div>
+        <span>${esc(c.name)}</span>
+      </button>`;
+    }).join('') : '';
+  }
+
+  // Logo e sito dal nome del negozio: Wikidata (logo su Wikimedia Commons, sito ufficiale). Solo nome e sito vanno al servizio.
+  let autoLogo = '', autoMono = false;
+  // Catalogo locale (catalogo.json): nome e alias del negozio, sito, logo su Commons.
+  let catalog = [];
+  fetch('catalogo.json').then(r => r.json()).then(j => { catalog = j; }).catch(() => {});
+  // Miniatura PNG dalla API di Commons: serve CORS, quindi il colore del logo si può leggere.
+  async function commonsThumb(file) {
+    const j = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent('File:' + file)}&prop=imageinfo&iiprop=url&iiurlwidth=256&format=json&origin=*`).then(r => r.json());
+    return Object.values(j.query.pages)[0].imageinfo?.[0]?.thumburl || '';
+  }
+  async function storeInfo(name) {
+    const n = name.trim().toLowerCase();
+    const s = catalog.find(x => x.name.toLowerCase() === n || x.aliases.includes(n));
+    if (s) return { logo: s.logo ? await commonsThumb(s.logo) : '', site: s.site };
+    // Negozi non in catalogo: Wikidata.
+    const w = await fetch(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(name)}&language=it&format=json&origin=*&limit=5`).then(r => r.json());
+    const hit = w.search?.find(x => /retail|supermarket|chain|store|shop|catena|negozio|grocery|company/i.test(x.description || '')) || w.search?.[0];
+    if (!hit) return {};
+    const e = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${hit.id}&props=claims&format=json&origin=*`).then(r => r.json());
+    const c = e.entities[hit.id].claims;
+    const file = c.P154?.[0]?.mainsnak?.datavalue?.value;
+    const url = c.P856?.[0]?.mainsnak?.datavalue?.value;
+    return {
+      logo: file ? await commonsThumb(file) : '',
+      site: url ? new URL(url).hostname.replace(/^www\./, '') : ''
+    };
+  }
+  // Colore dominante del logo (esclusi bianco, nero e grigi): colore di sfondo della piastrella.
+  async function dominantColor(url) {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.src = url;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = c.height = 48;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0, 48, 48);
+    const d = g.getImageData(0, 0, 48, 48).data;
+    // Logo su una piastra colorata (angolo opaco, non bianco): quel colore è lo sfondo della carta, il logo resta com'è.
+    if (d[3] >= 128 && Math.min(d[0], d[1], d[2]) <= 200) {
+      return { color: '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join(''), mono: false };
+    }
+    const count = new Map();
+    let total = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const [r, gr, b] = [d[i], d[i + 1], d[i + 2]];
+      if (d[i + 3] < 128 || Math.max(r, gr, b) - Math.min(r, gr, b) < 40) continue;
+      const k = `${r >> 5},${gr >> 5},${b >> 5}`;
+      count.set(k, (count.get(k) || 0) + 1);
+      total++;
+    }
+    const best = [...count.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (!best) return null;
+    const rgb = best[0].split(',').map(v => Number(v) * 32 + 16);
+    // Logo quasi tutto dello stesso colore (es. rosso su rosso): si mostra in bianco, altrimenti sparisce sulla carta.
+    let near = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 128 || Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) < 40) continue;
+      if (Math.abs(d[i] - rgb[0]) + Math.abs(d[i + 1] - rgb[1]) + Math.abs(d[i + 2] - rgb[2]) < 120) near++;
+    }
+    const mono = near / total >= 0.6;
+    const color = '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('');
+    return { color, mono };
+  }
+  async function autoFill(name) {
+    try {
+      const info = await storeInfo(name);
+      autoLogo = info.logo || '';
+      autoMono = false;
+      if (info.site && !$('f-site').value.trim()) $('f-site').value = info.site;
+      if (autoLogo && !$('f-logo').files[0]) { $('prev').src = autoLogo; $('prev').hidden = false; }
+      if (autoLogo) { const res = await dominantColor(autoLogo).catch(() => null); if (res) { $('f-color').value = res.color; autoMono = res.mono; } }
+    } catch { autoLogo = ''; autoMono = false; }
+  }
+
+  // Il sito vale solo se Google restituisce l'icona vera (32 px o più); per i domini sconosciuti restituisce un globo 16 px.
+  const siteHasIcon = d => new Promise(res => { const i = new Image(); i.onload = () => res(i.naturalWidth >= 32); i.onerror = () => res(false); i.src = `https://www.google.com/s2/favicons?domain=${d}&sz=128`; });
+  async function guessSite(name) {
+    const s = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!s) return '';
+    for (const d of [`${s}.it`, `${s}.com`]) if (await siteHasIcon(d)) return d;
+    return '';
+  }
+
+  // Foto della carta fisica, ridotta a 640 px in JPEG: diventa lo sfondo della carta.
+  async function toPhoto(file) {
+    if (!file) return null;
+    const img = await createImageBitmap(file);
+    const k = Math.min(640 / img.width, 1);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * k);
+    canvas.height = Math.round(img.height * k);
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.8);
+  }
+
+  // Logo ridimensionato a 128 px (per non riempire la memoria) e colore medio, che fa da sfondo alla carta.
   async function toLogo(file) {
-    if (!file) return '';
+    if (!file) return null;
     const img = await createImageBitmap(file);
     const k = Math.min(128 / img.width, 128 / img.height, 1);
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(img.width * k);
     canvas.height = Math.round(img.height * k);
-    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/png');
+    const g = canvas.getContext('2d');
+    g.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return { logo: canvas.toDataURL('image/png') };
   }
 
+  // Colore medio di una foto, come colore di partenza della carta.
+  async function avgColor(file) {
+    const img = await createImageBitmap(file);
+    const c = document.createElement('canvas');
+    c.width = c.height = 32;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0, 32, 32);
+    const d = g.getImageData(0, 0, 32, 32).data;
+    let r = 0, gr = 0, b = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i + 1]; b += d[i + 2]; n++; }
+    return '#' + [r, gr, b].map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('');
+  }
+  const hexOf = s => s.startsWith('#') ? s : '#' + rgbOf(s).map(v => v.toString(16).padStart(2, '0')).join('');
+
   // Senza indice apre una carta nuova; con indice apre la modifica di quella carta.
-  function openAdd(code = '', idx = -1) {
+  // Pulsanti fotocamera: aprono la fotocamera; dopo la foto mostrano la miniatura.
+  function setCam(id, src) {
+    const b = $(id);
+    b.style.backgroundImage = src ? `url(${src})` : '';
+    b.classList.toggle('has', !!src);
+  }
+  // Scelta della foto: scatta con la fotocamera oppure prendi dalla galleria.
+  function askPhoto(cb) { pickCb = cb; $('srcDlg').showModal(); }
+  $('srcCam').onclick = () => { $('srcDlg').close(); $('camIn').click(); };
+  $('srcGal').onclick = () => { $('srcDlg').close(); $('galIn').click(); };
+  $('srcNo').onclick = () => $('srcDlg').close();
+  for (const id of ['camIn', 'galIn']) $(id).onchange = () => {
+    const f = $(id).files[0];
+    $(id).value = '';
+    if (f && pickCb) pickCb(f);
+  };
+  $('btnFront').onclick = () => askPhoto(async f => { shotFront = f; setCam('btnFront', URL.createObjectURL(f)); $('f-color').value = await avgColor(f); });
+  $('btnBack').onclick = () => askPhoto(f => { shotBack = f; setCam('btnBack', URL.createObjectURL(f)); });
+
+  function openAdd(code = '', idx = -1, qr = false) {
     editIdx = idx;
+    codeQr = idx >= 0 ? !!cards[idx].qr : qr;
     const known = idx < 0 ? prefixes[prefixOf(code)] : undefined;
     prefLogo = known ? known.logo : '';
+    prefColor = known ? known.color || '' : '';
+    prefPhoto = known ? known.photo || '' : '';
+    prefPhotoBack = known ? known.photoBack || '' : '';
     $('addTitle').textContent = idx >= 0 ? 'Modifica carta' : 'Nuova carta';
     $('f-name').value = idx >= 0 ? cards[idx].name : known ? known.name : '';
     $('f-code').value = idx >= 0 ? cards[idx].code : code;
     $('f-logo').value = '';
+    $('f-site').value = idx >= 0 ? cards[idx].site || '' : known?.site || '';
+    const shown = idx >= 0 ? cards[idx].logo : prefLogo;
+    $('prev').src = shown || '';
+    $('prev').hidden = !shown;
+    shotFront = null;
+    shotBack = null;
+    const nm = idx >= 0 ? cards[idx].name : known?.name || '';
+    $('f-color').value = hexOf(idx >= 0 && cards[idx].color ? cards[idx].color : prefColor || colorOf(nm));
+    setCam('btnFront', idx >= 0 ? cards[idx].photo : prefPhoto);
+    setCam('btnBack', idx >= 0 ? cards[idx].photoBack : prefPhotoBack);
     $('addDlg').showModal();
     $('f-name').focus();
+    autoLogo = '';
+    autoMono = false;
+    prefMono = known ? !!known.mono : false;
+    if (idx < 0 && $('f-name').value.trim()) autoFill($('f-name').value.trim());
   }
-  $('openAdd').onclick = () => openAdd();
+  $('manualBtn').onclick = () => { $('scanDlg').close(); if (scanMode === 'coupon') openCouponForm(); else openAdd(); };
+  $('search').oninput = render;
+  $('f-name').addEventListener('change', () => { if (editIdx < 0) autoFill($('f-name').value.trim()); });
+  $('f-logo').onchange = () => { const f = $('f-logo').files[0]; $('prev').src = f ? URL.createObjectURL(f) : ''; $('prev').hidden = !f; };
   $('cancelAdd').onclick = () => $('addDlg').close();
   $('addForm').onsubmit = async e => {
     e.preventDefault();
     const name = $('f-name').value.trim(), code = $('f-code').value.trim();
     if (!name || !code) return;
-    const file = $('f-logo').files[0];
-    // In modifica, senza nuovo file il logo resta quello attuale.
-    const logo = file ? await toLogo(file) : (editIdx >= 0 ? cards[editIdx].logo : prefLogo);
-    const card = { name, code, logo };
+    let site = $('f-site').value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/[/?#].*$/, '');
+    const made = await toLogo($('f-logo').files[0]);
+    const old = editIdx >= 0 ? cards[editIdx] : null;
+    // Nessun sito né logo: provo il sito dal nome (conad.it, ikea.com...).
+    if (!site && !made && !autoLogo && !(old ? old.logo : prefLogo)) site = await guessSite(name);
+    // Logo: file scelto > logo trovato dal nome > icona del sito nuovo o cambiato > logo attuale in modifica > logo del negozio già noto.
+    const fromSite = !made && !autoLogo && site && (!old || site !== old.site) && (await siteHasIcon(site));
+    const logo = made ? made.logo : autoLogo || (fromSite ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(site)}&sz=128` : old ? old.logo : prefLogo);
+    const color = $('f-color').value;
+    const photo = (await toPhoto(shotFront)) || (old ? old.photo : prefPhoto) || '';
+    const photoBack = (await toPhoto(shotBack)) || (old ? old.photoBack : prefPhotoBack) || '';
+    const mono = made ? false : autoLogo ? autoMono : old ? !!old.mono : prefMono;
+    autoLogo = '';
+    autoMono = false;
+    const card = { name, code, qr: codeQr, site, logo, color, photo, photoBack, mono, note: old ? old.note || '' : '', coupons: old ? old.coupons || [] : [] };
     if (editIdx >= 0) cards[editIdx] = card; else cards.push(card);
-    prefixes[prefixOf(code)] = { name, logo };
+    prefixes[prefixOf(code)] = { name, site, logo, color, photo, photoBack, mono };
     try { save(); localStorage.setItem('carte-prefissi', JSON.stringify(prefixes)); } catch { alert('Memoria del browser piena: elimina qualche carta o usa un logo più piccolo.'); return; }
     render();
     $('addDlg').close();
@@ -186,52 +526,192 @@
     const c = cards[i];
     viewIdx = i;
     $('vName').textContent = c.name;
-    const formats = /^\d{13}$/.test(c.code) ? ['EAN13', 'CODE128'] : ['CODE128'];
-    const opts = { width: 2, height: 110, displayValue: true, margin: 8 };
-    const ok = formats.some(format => { try { JsBarcode($('bc'), c.code, { ...opts, format }); return true; } catch { return false; } });
-    if (!ok) { alert('Questo codice non può essere mostrato come codice a barre.'); return; }
+    if (c.qr) {
+      let url = '';
+      try { const q = qrcode(0, 'M'); q.addData(c.code); q.make(); url = q.createDataURL(6, 4); } catch { /* libreria o codice non disponibile */ }
+      if (!url) { alert('Questo codice non può essere mostrato come QR code.'); return; }
+      $('bc').style.display = 'none'; $('qrImg').src = url; $('qrImg').hidden = false;
+    } else {
+      const formats = /^\d{13}$/.test(c.code) ? ['EAN13', 'CODE128'] : ['CODE128'];
+      const opts = { width: 2, height: 110, displayValue: true, margin: 8 };
+      const ok = formats.some(format => { try { JsBarcode($('bc'), c.code, { ...opts, format }); return true; } catch { return false; } });
+      if (!ok) { alert('Questo codice non può essere mostrato come codice a barre.'); return; }
+      $('qrImg').hidden = true; $('bc').style.display = '';
+    }
+    markRecent(c.code);
+    renderRecent();
+    fillView(c);
     $('viewDlg').showModal();
   }
-  $('list').onclick = e => { const b = e.target.closest('[data-i]'); if (b) openView(+b.dataset.i); };
+  // Parti della vista carta: foto fronte e retro, nota, buoni.
+  function fillView(c) {
+    $('vFront').src = c.photo || '';
+    $('vFront').hidden = !c.photo;
+    $('vBack').src = c.photoBack || '';
+    $('vBack').hidden = !c.photoBack;
+    $('vNote').textContent = c.note || '';
+    $('vNote').hidden = !c.note;
+    renderCoupons(c);
+  }
+  const isExpired = cp => !!cp.exp && new Date(cp.exp + 'T23:59') < new Date();
+  const fmtDate = iso => new Date(iso + 'T00:00').toLocaleDateString('it-IT');
+  const discText = cp => cp.type === 'pct' ? `−${cp.val}%` : `−${Number(cp.val).toFixed(2).replace('.', ',')} €`;
+  function renderCoupons(c) {
+    const list = c.coupons || [];
+    $('vCoupons').innerHTML = list.length ? list.map((cp, i) => `<button class="cprow${isExpired(cp) ? ' exp' : ''}" type="button" data-cp="${i}"><b>${discText(cp)}</b><small>${esc(cp.dept || 'Buono sconto')}${cp.exp ? ' · ' + (isExpired(cp) ? 'scaduto il ' : 'scade il ') + fmtDate(cp.exp) : ''}</small></button>`).join('') : '<p class="hint-small">Nessun buono. Premi la fotocamera per aggiungerne uno.</p>';
+  }
+  const onCardClick = e => { const b = e.target.closest('[data-i]'); if (b) openView(+b.dataset.i); };
+  $('list').onclick = onCardClick;
+  $('recent').onclick = onCardClick;
   $('viewClose').onclick = () => $('viewDlg').close();
   $('edit').onclick = () => { $('viewDlg').close(); openAdd(cards[viewIdx].code, viewIdx); };
-  $('del').onclick = () => {
-    if (confirm('Eliminare questa carta?')) { cards.splice(viewIdx, 1); save(); render(); $('viewDlg').close(); }
+  $('del').onclick = () => { pendingDel = 'card'; $('delHint').textContent = 'La carta verrà rimossa da questo dispositivo.'; $('viewDlg').close(); $('delDlg').showModal(); };
+  $('delNo').onclick = () => $('delDlg').close();
+  $('delYes').onclick = () => {
+    if (pendingDel === 'coupon') {
+      cards[viewIdx].coupons.splice(cpIdx, 1);
+      save();
+      render();
+      $('delDlg').close();
+      $('cpViewDlg').close();
+      renderCoupons(cards[viewIdx]);
+      return;
+    }
+    const code = cards[viewIdx].code;
+    cards.splice(viewIdx, 1);
+    recentCodes = recentCodes.filter(x => x !== code);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(recentCodes));
+    save();
+    render();
+    $('delDlg').close();
+    $('viewDlg').close();
   };
 
   // Scanner: ZXing legge codici a barre e QR code dalla fotocamera posteriore.
   const video = $('video');
-  let scanCtl = null;
+  let scanTimer = null;
+  let expoLevels = [], expoIdx = 0;
+  const fmtExpo = v => String(v).replace('-', '−');
   const hints = new Map();
   hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.CODE_128, ZXing.BarcodeFormat.QR_CODE]);
   hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
 
-  $('scanBtn').onclick = async () => {
-    $('scanDlg').showModal();
+  // Prova binarizzatori (Hybrid, Global) e, se serve, il negativo. Con luce forte o riflessi il primo tentativo spesso fallisce.
+  function decodeFrame(canvas, reader, withInverse) {
+    const lum = new ZXing.HTMLCanvasElementLuminanceSource(canvas);
+    const sources = [lum];
+    if (withInverse && typeof lum.invert === 'function') sources.push(lum.invert());
+    for (const s of sources) for (const B of [ZXing.HybridBinarizer, ZXing.GlobalHistogramBinarizer]) {
+      try { return reader.decodeWithState(new ZXing.BinaryBitmap(new B(s))); } catch (err) { if (!(err instanceof ZXing.NotFoundException)) continue; }
+    }
+    throw new ZXing.NotFoundException();
+  }
+
+  // Allarga il contrasto sui percentili 2–98: rende leggibili i codici con poca luce o sovraesposti.
+  function stretchContrast(g, w, h) {
+    const im = g.getImageData(0, 0, w, h), d = im.data;
+    const hist = new Uint32Array(256);
+    for (let i = 0; i < d.length; i += 16) hist[d[i]]++;
+    const n = hist.reduce((a, b) => a + b, 0);
+    let acc = 0, lo = 0, hi = 255;
+    for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= n * 0.02) { lo = v; break; } }
+    acc = 0;
+    for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= n * 0.02) { hi = v; break; } }
+    if (hi - lo < 20) return;
+    const map = new Uint8Array(256);
+    for (let v = 0; v < 256; v++) map[v] = Math.max(0, Math.min(255, Math.round((v - lo) * 255 / (hi - lo))));
+    for (let i = 0; i < d.length; i += 4) { const v = map[d[i]]; d[i] = d[i + 1] = d[i + 2] = v; }
+    g.putImageData(im, 0, 0);
+  }
+
+  // BarcodeDetector nativo del browser (veloce) quando c'è; altrimenti ZXing sul frame.
+  const detector = (() => { try { return 'BarcodeDetector' in window ? new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'code_128', 'qr_code'] }) : null; } catch { return null; } })();
+  const TIP = 'Avvicina il codice e centralo nel riquadro. Con riflessi premi −1 o abbassa la luminosità dello schermo.';
+  let scanStart = 0;
+
+  // Un frame: { text, qr } se legge un codice, altrimenti null.
+  async function readFrame(src, reader, filtered) {
+    if (detector) {
+      try {
+        const r = await detector.detect(video);
+        if (r.length) return { text: r[0].rawValue, qr: r[0].format === 'qr_code' };
+      } catch { /* prova ZXing */ }
+    }
     try {
-      scanCtl = await new ZXing.BrowserMultiFormatReader(hints, 150).decodeFromConstraints(
-        { video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } }, video,
-        (result, err) => {
-          // Errori per frame (nessun codice) sono normali: mostro solo gli altri.
-          if (!result) { if (err && !(err instanceof ZXing.NotFoundException)) $('hint').textContent = 'Lettura: ' + err.name; return; }
-          if (!$('scanDlg').open) return;
-          navigator.vibrate?.(120);
-          $('scanDlg').close();
-          openAdd(result.getText());
-        });
-      // Il tasto luce compare solo se il telefono ha la torcia.
-      $('torch').hidden = !video.srcObject?.getVideoTracks()[0]?.getCapabilities?.().torch;
-      // Zoom 2x (se il telefono lo supporta): codice più grande nel frame, lettura più facile.
-      const zoom = video.srcObject?.getVideoTracks()[0]?.getCapabilities?.().zoom;
-      if (zoom) video.srcObject.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: Math.min(2, zoom.max) }] }).catch(e => { $('hint').textContent = 'Zoom: ' + e.name; });
+      const res = decodeFrame(src, reader, filtered);
+      return { text: res.getText(), qr: res.getBarcodeFormat() === ZXing.BarcodeFormat.QR_CODE };
+    } catch { return null; }
+  }
+  function foundCode(res, cv) {
+    navigator.vibrate?.(120);
+    $('scanDlg').close();
+    if (scanMode === 'coupon') openCouponForm({ code: res.text, qr: res.qr, img: snap(cv) });
+    else openAdd(res.text, -1, res.qr);
+  }
+
+  async function startScan() {
+    $('scanDlg').showModal();
+    $('hint').textContent = scanMode === 'coupon' ? 'Inquadra il codice del buono' : 'Inquadra il codice a barre o il QR code';
+    try {
+      video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } } });
+      await video.play();
+      const track = video.srcObject.getVideoTracks()[0];
+      const caps = track.getCapabilities?.() || {};
+      // Il tasto luce compare solo se il dispositivo ha la torcia.
+      $('torch').hidden = !caps.torch;
+      // Impostazioni fotocamera (le opzioni non supportate vengono ignorate): fuoco continuo, zoom 2x, esposizione.
+      const adv = [];
+      if (caps.focusMode?.includes('continuous')) adv.push({ focusMode: 'continuous' });
+      if (caps.zoom) adv.push({ zoom: Math.min(2, caps.zoom.max) });
+      // Esposizione: il tasto in alto a destra scende da 0 a -1 e poi al minimo. Per i buoni parte da -1 (schermo o carta lucida).
+      expoLevels = caps.exposureCompensation ? [...new Set([0, -1, Math.max(caps.exposureCompensation.min, -2)])] : [];
+      expoIdx = scanMode === 'coupon' ? Math.min(1, expoLevels.length - 1) : 0;
+      if (expoLevels.length && expoIdx > 0) adv.push({ exposureCompensation: expoLevels[expoIdx] });
+      $('expo').hidden = !expoLevels.length;
+      $('expo').textContent = expoLevels.length ? fmtExpo(expoLevels[expoIdx]) : '';
+      if (adv.length) track.applyConstraints({ advanced: adv }).catch(() => {});
+
+      const reader = new ZXing.MultiFormatReader();
+      reader.setHints(hints);
+      const cv = document.createElement('canvas');
+      const cvF = document.createElement('canvas');
+      let frameNo = 0;
+      scanStart = performance.now();
+      // Un frame alla volta: il ciclo successivo parte solo quando il precedente è finito (niente code).
+      const step = async () => {
+        if (!$('scanDlg').open) return;
+        let found = null;
+        if (video.videoWidth) {
+          // Frame a max 1280 px di larghezza: lettura più rapida, i codici restano leggibili.
+          const k = Math.min(1, 1280 / video.videoWidth);
+          cv.width = Math.round(video.videoWidth * k); cv.height = Math.round(video.videoHeight * k);
+          cv.getContext('2d').drawImage(video, 0, 0, cv.width, cv.height);
+          // Un frame su due: copia con contrasto alto e negativo (luce forte, buono luminoso).
+          const filtered = frameNo++ % 2 === 1;
+          let src = cv;
+          if (filtered) {
+            cvF.width = cv.width; cvF.height = cv.height;
+            const g = cvF.getContext('2d');
+            g.filter = 'grayscale(1)';
+            g.drawImage(cv, 0, 0);
+            stretchContrast(g, cvF.width, cvF.height);
+            src = cvF;
+          }
+          found = await readFrame(src, reader, filtered);
+        }
+        if (found) return foundCode(found, cv);
+        if (performance.now() - scanStart > 4000) $('hint').textContent = TIP;
+        if ($('scanDlg').open) scanTimer = setTimeout(step, 0);
+      };
+      step();
     } catch (err) {
       $('scanDlg').close();
       alert('Fotocamera non disponibile: ' + err.message);
     }
   };
   function stopScan() {
-    if (scanCtl) scanCtl.stop();
-    scanCtl = null;
+    clearTimeout(scanTimer);
+    scanTimer = null;
     if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
     video.srcObject = null;
   }
@@ -245,8 +725,115 @@
     await track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(e => { torchOn = false; $('hint').textContent = 'Luce: ' + e.name; });
     $('torch').classList.toggle('on', torchOn);
   };
-  $('scanDlg').addEventListener('close', () => { stopScan(); torchOn = false; $('torch').classList.remove('on'); });
+  $('scanDlg').addEventListener('close', () => {
+    stopScan(); torchOn = false; $('torch').classList.remove('on');
+    if (scanMode === 'coupon' && !$('cpFormDlg').open) backToView();
+  });
   $('scanClose').onclick = () => $('scanDlg').close();
+  $('scanBtn').onclick = () => { scanMode = 'card'; startScan(); };
+  $('expo').onclick = async () => {
+    const t = video.srcObject?.getVideoTracks()[0];
+    if (!t || expoLevels.length < 2) return;
+    expoIdx = (expoIdx + 1) % expoLevels.length;
+    await t.applyConstraints({ advanced: [{ exposureCompensation: expoLevels[expoIdx] }] }).catch(e => { $('hint').textContent = 'Esposizione: ' + e.name; });
+    $('expo').textContent = fmtExpo(expoLevels[expoIdx]);
+  };
+
+  // Riporta alla vista della carta (senza ricalcolare il codice a barre né i recenti).
+  function backToView() {
+    fillView(cards[viewIdx]);
+    if (!$('viewDlg').open) $('viewDlg').showModal();
+  }
+  // Ritaglio di un frame per il buono (QR o codice non lineare): max 640 px, JPEG.
+  function snap(c) {
+    const k = Math.min(1, 640 / c.width);
+    const o = document.createElement('canvas');
+    o.width = Math.round(c.width * k); o.height = Math.round(c.height * k);
+    o.getContext('2d').drawImage(c, 0, 0, o.width, o.height);
+    return o.toDataURL('image/jpeg', 0.75);
+  }
+
+  // Note.
+  $('qNote').onclick = () => { $('note-text').value = cards[viewIdx].note || ''; $('noteDlg').showModal(); };
+  $('noteCancel').onclick = () => $('noteDlg').close();
+  $('noteForm').onsubmit = e => {
+    e.preventDefault();
+    cards[viewIdx].note = $('note-text').value.trim();
+    save();
+    render();
+    fillView(cards[viewIdx]);
+    $('noteDlg').close();
+  };
+
+  // Foto della carta: scatta o galleria, sostituisce il fronte.
+  $('qFoto').onclick = () => askPhoto(async f => {
+    cards[viewIdx].photo = await toPhoto(f);
+    try { save(); } catch { alert('Memoria del browser piena: elimina qualche carta o usa una foto più piccola.'); return; }
+    render();
+    fillView(cards[viewIdx]);
+  });
+
+  // Condividi: foglio di sistema del telefono con il nome e il codice della carta.
+  $('qShare').onclick = async () => {
+    const c = cards[viewIdx];
+    const text = `${c.name}: ${c.code}`;
+    try {
+      if (navigator.share) await navigator.share({ title: c.name, text });
+      else { await navigator.clipboard.writeText(text); alert('Codice copiato: ' + text); }
+    } catch (err) { if (err.name !== 'AbortError') alert('Condivisione non riuscita: ' + err.message); }
+  };
+
+  // Buoni sconto: scansione o inserimento a mano, poi dettaglio.
+  $('cpScan').onclick = () => { scanMode = 'coupon'; $('viewDlg').close(); startScan(); };
+  function openCouponForm(p = {}) {
+    cpPending = p.code ? p : null;
+    $('cp-code').value = p.code || '';
+    $('cp-type').value = 'pct';
+    $('cp-val').value = '';
+    $('cp-exp').value = '';
+    $('cp-dept').value = '';
+    $('cpFormDlg').showModal();
+    (p.code ? $('cp-val') : $('cp-code')).focus();
+  }
+  $('cpCancel').onclick = () => { cpPending = null; $('cpFormDlg').close(); };
+  $('cpFormDlg').addEventListener('close', () => { cpPending = null; if (!$('viewDlg').open) backToView(); });
+  $('cpForm').onsubmit = e => {
+    e.preventDefault();
+    const code = $('cp-code').value.trim(), val = $('cp-val').value.trim();
+    if (!code || !val) return;
+    const c = cards[viewIdx];
+    c.coupons = c.coupons || [];
+    c.coupons.push({ code, qr: !!cpPending?.qr, img: cpPending?.img || '', type: $('cp-type').value, val: Number(val), exp: $('cp-exp').value, dept: $('cp-dept').value.trim() });
+    cpPending = null;
+    save();
+    render();
+    $('cpFormDlg').close();
+    backToView();
+  };
+  $('vCoupons').onclick = e => { const b = e.target.closest('[data-cp]'); if (b) openCoupon(+b.dataset.cp); };
+  function openCoupon(i) {
+    const cp = cards[viewIdx].coupons[i];
+    cpIdx = i;
+    $('cpTitle').textContent = discText(cp);
+    $('cpMeta').textContent = [cp.dept, cp.exp ? (isExpired(cp) ? 'Scaduto il ' : 'Scade il ') + fmtDate(cp.exp) : 'Nessuna scadenza'].filter(Boolean).join(' · ');
+    $('cpCode').textContent = cp.code;
+    // Codice a barre se il formato lo permette, altrimenti la foto del buono (QR).
+    let drawn = false, qrUrl = '';
+    if (cp.qr) {
+      try { const q = qrcode(0, 'M'); q.addData(cp.code); q.make(); qrUrl = q.createDataURL(6, 4); } catch { qrUrl = ''; }
+    } else {
+      const formats = /^\d{13}$/.test(cp.code) ? ['EAN13', 'CODE128'] : ['CODE128'];
+      drawn = formats.some(format => { try { JsBarcode($('cpBc'), cp.code, { width: 2, height: 90, displayValue: false, margin: 8, format }); return true; } catch { return false; } });
+    }
+    const img = qrUrl || cp.img || '';
+    $('cpBc').style.display = drawn ? '' : 'none';
+    $('cpImg').src = img;
+    $('cpImg').hidden = drawn || !img;
+    $('cpBox').hidden = !drawn && !img;
+    $('cpViewDlg').showModal();
+  }
+  $('cpClose').onclick = () => $('cpViewDlg').close();
+  $('cpDel').onclick = () => { pendingDel = 'coupon'; $('delHint').textContent = 'Il buono verrà rimosso da questa carta.'; $('delDlg').showModal(); };
 
   render();
 </script>

@@ -446,22 +446,37 @@
     const j = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent('File:' + file)}&prop=imageinfo&iiprop=url&iiurlwidth=256&format=json&origin=*`).then(r => r.json());
     return Object.values(j.query.pages)[0].imageinfo?.[0]?.thumburl || '';
   }
+  // Ricerca su Commons: file "logo" il cui nome, senza parole generiche (logo, Italy, anni), è uguale al nome del negozio.
+  // Così "Douglas Aircraft logo" o "Burger King logo" per Douglas e King non passano.
+  const LOGO_STOP = new Set(['logo', 'vector', 'graphic', 'italy', 'italia', 'it', 'la', 'i', 'grande', 'new', 'old']);
+  const logoWords = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\.(svg|png|jpe?g)$/i, '').split(/[^a-z0-9]+/).filter(t => t && !LOGO_STOP.has(t) && !/^\d+$/.test(t));
+  async function commonsLogoSearch(name) {
+    const j = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srlimit=20&srsearch=${encodeURIComponent(name + ' logo')}&format=json&origin=*`).then(r => r.json());
+    const want = logoWords(name).join('');
+    const t = (j.query?.search || []).map(x => x.title.replace(/^File:/, '')).find(t => /\.(svg|png|jpe?g)$/i.test(t) && /logo/i.test(t) && logoWords(t).join('') === want);
+    return t ? commonsThumb(t) : '';
+  }
   async function storeInfo(name) {
     const n = name.trim().toLowerCase();
     const s = catalog.find(x => x.name.toLowerCase() === n || x.aliases.includes(n));
-    if (s) return { logo: s.logo ? await commonsThumb(s.logo) : '', site: s.site };
-    // Negozi non in catalogo: Wikidata.
-    const w = await fetch(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(name)}&language=it&format=json&origin=*&limit=5`).then(r => r.json());
-    const hit = w.search?.find(x => /retail|supermarket|chain|store|shop|catena|negozio|grocery|company/i.test(x.description || '')) || w.search?.[0];
-    if (!hit) return {};
-    const e = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${hit.id}&props=claims&format=json&origin=*`).then(r => r.json());
-    const c = e.entities[hit.id].claims;
-    const file = c.P154?.[0]?.mainsnak?.datavalue?.value;
-    const url = c.P856?.[0]?.mainsnak?.datavalue?.value;
-    return {
-      logo: file ? await commonsThumb(file) : '',
-      site: url ? new URL(url).hostname.replace(/^www\./, '') : ''
-    };
+    let logo = s?.logo ? await commonsThumb(s.logo) : '';
+    let site = s?.site || '';
+    // Logo o sito mancanti nel catalogo: Wikidata (logo P154, sito P856).
+    if (!logo || !site) {
+      const w = await fetch(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(name)}&language=it&format=json&origin=*&limit=5`).then(r => r.json()).catch(() => ({}));
+      const hit = w.search?.find(x => /retail|supermarket|chain|store|shop|catena|negozio|grocery|company/i.test(x.description || '')) || w.search?.[0];
+      if (hit) {
+        const e = await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${hit.id}&props=claims&format=json&origin=*`).then(r => r.json());
+        const c = e.entities[hit.id].claims;
+        const file = c.P154?.[0]?.mainsnak?.datavalue?.value;
+        const url = c.P856?.[0]?.mainsnak?.datavalue?.value;
+        if (!logo && file) logo = await commonsThumb(file);
+        if (!site && url) site = new URL(url).hostname.replace(/^www\./, '');
+      }
+    }
+    // Ancora senza logo: cerca direttamente il file su Commons.
+    if (!logo) logo = await commonsLogoSearch(name).catch(() => '');
+    return { logo, site };
   }
   // Colore dominante del logo (esclusi bianco, nero e grigi): colore di sfondo della piastrella.
   async function dominantColor(url) {

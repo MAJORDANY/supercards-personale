@@ -35,5 +35,8 @@
   { "name": "Todis", "aliases": ["todis"], "site": "todis.it", "logo": "NEW Logo Todis.svg" },
   { "name": "Famila", "aliases": ["famila"], "site": "famila.it", "logo": "Famila logo.svg" },
   { "name": "Simply", "aliases": ["simply", "simply market"], "site": "simplymarket.it", "logo": "Simply Market logo.svg" },
-  { "name": "Tigotà", "aliases": ["tigota", "tigotà", "fidelitì", "fideliti", "carta fidelitì", "carta fideliti"], "site": "tigota.it", "logo": "" }
+  { "name": "Tigotà", "aliases": ["tigota", "tigotà", "fidelitì", "fideliti", "carta fidelitì", "carta fideliti"], "site": "tigota.it", "logo": "" },
+  { "name": "Kasanova", "aliases": ["kasanova"], "site": "kasanova.com", "logo": "" },
+  { "name": "Arcaplanet", "aliases": ["arcaplanet", "arca planet"], "site": "arcaplanet.it", "logo": "" },
+  { "name": "Anna Virgili", "aliases": ["anna virgili", "annavirgili"], "site": "annavirgili.com", "logo": "" }
 ]

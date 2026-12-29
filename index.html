@@ -65,8 +65,8 @@
   .flogo { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 78%; height: 64%; object-fit: contain; }
   .letter { position: absolute; inset: 0; display: grid; place-items: center; font-size: 56px; font-weight: 500; }
   /* Piastrella di marca: colore pieno, logo grande al centro, nome piccolo in basso (come nelle app di carte fedeltà). */
-  .tile .flogo { width: 72%; height: 58%; top: 46%; object-fit: contain; }
-  .tile.mono .flogo { filter: brightness(0) invert(1); }
+  .tile .flogo { width: 70%; height: 52%; top: 46%; object-fit: contain; }
+  .tile.mono .flogo, img.white { filter: brightness(0) invert(1); }
   .tile .cap { display: none; }
   .searchwrap { max-width: 560px; margin: 0 auto; padding: 4px 12px 12px; }
   .search { display: block; width: 100%; padding: 14px 20px; border: 0; border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
@@ -379,6 +379,29 @@
     }).join('') || `<p class="empty">${q ? 'Nessuna carta trovata.' : 'Premi la fotocamera per aggiungere la prima carta.'}</p>`;
     renderRecent();
   }
+  // Logo medio scuro (luminanza sotto 80 sui pixel visibili). Leggo il logo una volta sola; se il sito non dà CORS, resta com'è.
+  const darkLogo = new Map();
+  function isDarkLogo(url) {
+    if (!darkLogo.has(url)) darkLogo.set(url, new Promise(res => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onerror = () => res(false);
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = c.height = 32;
+          const g = c.getContext('2d');
+          g.drawImage(img, 0, 0, 32, 32);
+          const d = g.getImageData(0, 0, 32, 32).data;
+          let sum = 0, n = 0;
+          for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; n++; }
+          res(n > 0 && sum / n < 80);
+        } catch { res(false); }
+      };
+      img.src = url;
+    }));
+    return darkLogo.get(url);
+  }
 
   // Ultime 4 carte aperte (codici in ordine di uso, più recente per prima).
   const RECENT_KEY = 'carte-recenti';
@@ -405,6 +428,12 @@
         <span>${esc(c.name)}</span>
       </button>`;
     }).join('') : '';
+    // Logo scuro su piastra scura: il logo diventa bianco (come nelle carte di riferimento), in lista e nelle recenti.
+    for (const img of document.querySelectorAll('.tile img.flogo, .mini img')) {
+      const c = cards[img.closest('.card, .mini').dataset.i];
+      if (!c || darkText(c.color || colorOf(c.name))) continue;
+      isDarkLogo(img.src).then(dark => { if (dark) img.classList.add('white'); });
+    }
   }
 
   // Logo e sito dal nome del negozio: Wikidata (logo su Wikimedia Commons, sito ufficiale). Solo nome e sito vanno al servizio.
@@ -984,6 +1013,13 @@
     try { new Notification(titolo, { body: testo }); } catch { /* notifiche non disponibili */ }
   }
 
+  // Scorrimento verso il basso dalla parte alta del foglio chiude il dialog (come sulle app Android).
+  for (const id of ['addDlg', 'viewDlg', 'cpFormDlg', 'cpViewDlg', 'noteDlg', 'setDlg']) {
+    const d = $(id);
+    let y0 = null;
+    d.addEventListener('touchstart', e => { const r = d.getBoundingClientRect(); y0 = e.touches[0].clientY - r.top < 80 ? e.touches[0].clientY : null; }, { passive: true });
+    d.addEventListener('touchend', e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 100) d.close(); y0 = null; }, { passive: true });
+  }
   render();
   applyTema();
   renderWelcome();

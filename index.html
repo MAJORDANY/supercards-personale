@@ -456,9 +456,11 @@
     const t = (j.query?.search || []).map(x => x.title.replace(/^File:/, '')).find(t => /\.(svg|png|jpe?g)$/i.test(t) && /logo/i.test(t) && logoWords(t).join('') === want);
     return t ? commonsThumb(t) : '';
   }
+  // Parole del nome, senza accenti: "Carrefour Express" contiene "carrefour", "Tigotà" = "tigota".
+  const nameWords = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
   async function storeInfo(name) {
-    const n = name.trim().toLowerCase();
-    const s = catalog.find(x => x.name.toLowerCase() === n || x.aliases.includes(n));
+    const w = nameWords(name);
+    const s = catalog.find(x => [x.name, ...x.aliases].some(a => { const aw = nameWords(a); return aw.length && aw.every(t => w.includes(t)); }));
     let logo = s?.logo ? await commonsThumb(s.logo) : '';
     let site = s?.site || '';
     // Logo o sito mancanti nel catalogo: Wikidata (logo P154, sito P856).

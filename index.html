@@ -356,6 +356,8 @@
   const colorOf = name => palette[[...name].reduce((h, c) => h + c.charCodeAt(0), 0) % palette.length];
   const rgbOf = s => s.startsWith('#') ? [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)) : s.match(/\d+/g).map(Number);
   const darkText = s => { const [r, g, b] = rgbOf(s); return 0.299 * r + 0.587 * g + 0.114 * b > 160; };
+  // Sfondo sfumato per le carte senza logo: riflesso chiaro in alto a destra, colore che scurisce in diagonale.
+  const sfumato = bg => `radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.32), transparent 60%), linear-gradient(135deg, ${bg}, color-mix(in srgb, ${bg}, #000 35%))`;
 
   function render() {
     $('count').textContent = cards.length ? `${cards.length} ${cards.length === 1 ? 'carta' : 'carte'}` : 'Nessuna carta';
@@ -368,7 +370,7 @@
       // Con la foto della carta fisica, la foto è lo sfondo; altrimenti colore e logo del negozio.
       // Logo trovato: piastrella di marca. Niente logo ma con foto: il fronte fa da sfondo. Altrimenti colore e lettera.
       const usePhoto = c.photo && !c.logo;
-      const style = usePhoto ? `background-image:url(${c.photo});background-size:cover;background-position:center;color:#fff` : `background:${bg};color:${darkText(bg) ? '#202124' : '#fff'}`;
+      const style = usePhoto ? `background-image:url(${c.photo});background-size:cover;background-position:center;color:#fff` : `background:${c.logo ? bg : sfumato(bg)};color:${darkText(bg) ? '#202124' : '#fff'}`;
       return `
       <button class="card${c.logo ? ' tile' : ''}${c.mono ? ' mono' : ''}" data-i="${i}" aria-label="${esc(c.name)}" style="${style}">
         ${c.logo ? `<img class="flogo" src="${c.logo}" alt="">` : usePhoto ? '' : `<span class="letter">${esc(c.name[0].toUpperCase())}</span>`}
@@ -397,7 +399,7 @@
       const c = cards[i];
       const bg = c.color || colorOf(c.name);
       const usePhoto = c.photo && !c.logo;
-      const style = usePhoto ? `background-image:url(${c.photo});background-size:cover;background-position:center;color:#fff` : `background:${bg};color:${darkText(bg) ? '#202124' : '#fff'}`;
+      const style = usePhoto ? `background-image:url(${c.photo});background-size:cover;background-position:center;color:#fff` : `background:${c.logo ? bg : sfumato(bg)};color:${darkText(bg) ? '#202124' : '#fff'}`;
       return `<button class="mini${c.mono ? ' mono' : ''}" data-i="${i}" aria-label="${esc(c.name)}">
         <div class="m" style="${style}">${c.logo ? `<img src="${c.logo}" alt="">` : usePhoto ? '' : `<span class="letter" style="display:grid;place-items:center;position:absolute;inset:0">${esc(c.name[0].toUpperCase())}</span>`}</div>
         <span>${esc(c.name)}</span>

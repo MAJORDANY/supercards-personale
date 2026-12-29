@@ -4,14 +4,14 @@
   { "name": "Esselunga", "aliases": ["esselunga"], "site": "esselunga.it", "logo": "Esselunga logo.png" },
   { "name": "Lidl", "aliases": ["lidl"], "site": "lidl.it", "logo": "Lidl-Logo.svg" },
   { "name": "Eurospin", "aliases": ["eurospin"], "site": "eurospin.it", "logo": "Eurospin Logo.svg" },
-  { "name": "Carrefour", "aliases": ["carrefour"], "site": "carrefour.it", "logo": "" },
+  { "name": "Carrefour", "aliases": ["carrefour", "spesamica", "carta spesamica"], "site": "carrefour.it", "logo": "" },
   { "name": "Penny", "aliases": ["penny"], "site": "penny.it", "logo": "Penny-Logo.svg" },
   { "name": "Despar", "aliases": ["despar"], "site": "despar.it", "logo": "DESPAR-Logo.svg" },
   { "name": "Crai", "aliases": ["crai"], "site": "crai-supermercati.it", "logo": "CRAI logo.svg" },
-  { "name": "Tigros", "aliases": ["tigros"], "site": "tigros.it", "logo": "" },
+  { "name": "Tigros", "aliases": ["tigros", "tigros card"], "site": "tigros.it", "logo": "" },
   { "name": "Unieuro", "aliases": ["unieuro"], "site": "unieuro.it", "logo": "Unieuro Logo 2015.png" },
   { "name": "Euronics", "aliases": ["euronics"], "site": "euronics.it", "logo": "Euronics Logo 2017.svg" },
-  { "name": "Trony", "aliases": ["trony"], "site": "trony.it", "logo": "" },
+  { "name": "Trony", "aliases": ["trony", "carta fan", "fan trony"], "site": "trony.it", "logo": "" },
   { "name": "IKEA", "aliases": ["ikea"], "site": "ikea.com", "logo": "Ikea logo.svg" },
   { "name": "Leroy Merlin", "aliases": ["leroy merlin"], "site": "leroymerlin.it", "logo": "Leroy Merlin - logo (France, 1995-).svg" },
   { "name": "Decathlon", "aliases": ["decathlon"], "site": "decathlon.it", "logo": "Decathlon - logo (France, 2024).svg" },
@@ -34,5 +34,6 @@
   { "name": "Bennet", "aliases": ["bennet"], "site": "bennet.it", "logo": "Logo Bennet.svg" },
   { "name": "Todis", "aliases": ["todis"], "site": "todis.it", "logo": "NEW Logo Todis.svg" },
   { "name": "Famila", "aliases": ["famila"], "site": "famila.it", "logo": "Famila logo.svg" },
-  { "name": "Simply", "aliases": ["simply", "simply market"], "site": "simplymarket.it", "logo": "Simply Market logo.svg" }
+  { "name": "Simply", "aliases": ["simply", "simply market"], "site": "simplymarket.it", "logo": "Simply Market logo.svg" },
+  { "name": "Tigotà", "aliases": ["tigota", "tigotà", "fidelitì", "fideliti", "carta fidelitì", "carta fideliti"], "site": "tigota.it", "logo": "" }
 ]
